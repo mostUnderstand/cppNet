@@ -20,6 +20,7 @@ void Session::handle_read(const boost::system::error_code &error,
         ,std::placeholders::_2,
       _self_shared));
   } else {
+    if(_clearSession!=nullptr)
    _clearSession(_uuid);
   }
 }
@@ -33,6 +34,7 @@ void Session::handle_write(const boost::system::error_code &error,
                                       std::placeholders::_2,
                                     _self_shared));
   }else {
+    if(_clearSession!=nullptr)
     _clearSession(_uuid);
   }
 }
