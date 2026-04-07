@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <functional>
 #include <memory>
-
+class MsgNode;
 class Session :public std::enable_shared_from_this<Session>{
 public:
     explicit Session(boost::asio::io_context& ioc) : _socket(ioc) {
@@ -28,5 +28,25 @@ private:
     char _data[max_length];
     boost::asio::ip::tcp::socket _socket;
     std::string _uuid;
+    std::queue<std::shared_ptr<MsgNode>> _send_que;
+    void send(char* msg,int max_length);
+    std::mutex _send_lock;
+    bool pending=false;
     std::function<void(const std::string&)> _clearSession=nullptr;
+};
+class MsgNode
+{
+    friend class Session;
+public:
+    MsgNode(char * msg, int max_len) {
+        _data = new char[max_len];
+        memcpy(_data, msg, max_len);
+    }
+    ~MsgNode() {
+        delete[] _data;
+    }
+private:
+    int _cur_len;
+    int _max_len;
+    char* _data;
 };
