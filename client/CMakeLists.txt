@@ -1,0 +1,23 @@
+# 1. 设置最低版本要求
+cmake_minimum_required(VERSION 3.10)
+
+if(POLICY CMP0167)
+  cmake_policy(SET CMP0167 NEW)
+endif()
+
+# 2. 项目名称
+project(CppLearning)
+
+# 供 clangd / IDE 使用：在 build/ 生成 compile_commands.json
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# 3. 设置 C++ 标准（建议至少使用 C++17，甚至是 C++20）
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# 4. Boost（CONFIG：与 Homebrew Boost 1.90 一致；不再请求已移除的 boost_system 组件）
+find_package(Boost CONFIG REQUIRED)
+
+add_executable(client client.cpp)
+# 5. 指定生成的可执行文件名，以及它包含的源文件
+target_link_libraries(client PRIVATE Boost::headers)
