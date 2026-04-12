@@ -198,7 +198,7 @@ void Session::send(char* msg,int max_length){
   _send_que.push(std::make_shared<MsgNode>(msg,max_length));
   if (pending) {
     return;
-}
-boost::asio::async_write(_socket, boost::asio::buffer(msg, max_length), 
+  }
+boost::asio::async_write(_socket, boost::asio::buffer(_send_que.front()->_data, _send_que.front()->_total_len), 
     std::bind(&Session::handle_write, this, std::placeholders::_1,std::placeholders::_2, shared_from_this()));
 }
