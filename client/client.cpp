@@ -24,8 +24,8 @@ int main(){
         request_length=boost::asio::detail::socket_ops::host_to_network_short(request_length);
         char send_data[MAX_LENGTH];
         memcpy(send_data, &request_length, HEAD_LENGTH);
-        memcpy(send_data+2,request,request_length);
-        boost::asio::write(sock,boost::asio::buffer(send_data,request_length+2));
+        memcpy(send_data+2,request,strlen(request));
+        boost::asio::write(sock,boost::asio::buffer(send_data,strlen(request)+2));
         //读取两次 长度 消息内容
         char reply_head[HEAD_LENGTH]; 
         short reply_length=boost::asio::read(sock,boost::asio::buffer(reply_head,HEAD_LENGTH));

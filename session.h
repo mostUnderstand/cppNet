@@ -21,8 +21,10 @@ public:
 
 
 private:
-    void handle_read(const boost::system::error_code& error, size_t bytes_transferred,std::shared_ptr<Session> _self_shared);
     void handle_write(const boost::system::error_code& error, size_t bytes_transferred,std::shared_ptr<Session> _self_shared);
+
+    void handle_head_read(const boost::system::error_code& error, size_t bytes_transferred,std::shared_ptr<Session> _self_shared);
+    void handle_message_read(const boost::system::error_code& error, size_t bytes_transferred,std::shared_ptr<Session> _self_shared);
     //消息最大长度
     enum{
         max_length = 1024*2
