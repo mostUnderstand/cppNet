@@ -19,5 +19,5 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Boost CONFIG REQUIRED)
 
 # 5. 指定生成的可执行文件名，以及它包含的源文件
-add_executable(Server server.cpp session.cpp server_main.cpp)
+add_executable(Server server.cpp session.cpp server_main.cpp MsgNode.cpp)
 target_link_libraries(Server PRIVATE Boost::headers)
