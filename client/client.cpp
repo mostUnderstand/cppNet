@@ -5,6 +5,10 @@
 using namespace boost::asio::ip;
 const int MAX_LENGTH=1024*2;
 const int HEAD_LENGTH=2;
+
+const short HEAD_DATA_LENGTH = 2;
+const short HEAD_ID_LENGTH = 2;
+const short HEAD_TOTAL_LENGTH=4;
 int main(){
     try{
         boost::asio::io_context ioc;
@@ -21,24 +25,31 @@ int main(){
         char request[MAX_LENGTH];
         std::cin.getline(request,MAX_LENGTH);
         short request_length=strlen(request);
+        short msg_id=1;
         request_length=boost::asio::detail::socket_ops::host_to_network_short(request_length);
+        msg_id=boost::asio::detail::socket_ops::host_to_network_short(msg_id);
         char send_data[MAX_LENGTH];
-        memcpy(send_data, &request_length, HEAD_LENGTH);
-        memcpy(send_data+2,request,strlen(request));
-        boost::asio::write(sock,boost::asio::buffer(send_data,strlen(request)+2));
+        memcpy(send_data, &msg_id, 2);
+        memcpy(send_data+2, &request_length, 2);
+        memcpy(send_data+4,request,strlen(request));
+        boost::asio::write(sock,boost::asio::buffer(send_data,strlen(request)+4));
+
         //读取两次 长度 消息内容
-        char reply_head[HEAD_LENGTH]; 
-        short reply_length=boost::asio::read(sock,boost::asio::buffer(reply_head,HEAD_LENGTH));
+        char reply_head[HEAD_TOTAL_LENGTH]; 
+        short reply_id=0;
+        short reply_length=boost::asio::read(sock,boost::asio::buffer(reply_head,HEAD_TOTAL_LENGTH));
         reply_length=boost::asio::detail::socket_ops::network_to_host_short(reply_length);
-        short msglen=0;
-        memcpy(&msglen,reply_head,HEAD_LENGTH);
-        msglen=boost::asio::detail::socket_ops::network_to_host_short(msglen);
-        char msg[MAX_LENGTH]={0};
-        short msg_length=boost::asio::read(sock,boost::asio::buffer(msg,msglen));
-        msg_length=boost::asio::detail::socket_ops::network_to_host_short(msg_length);
+        memcpy(&reply_id,reply_head,HEAD_ID_LENGTH);
+        reply_id=boost::asio::detail::socket_ops::network_to_host_short(reply_id);
+        memcpy(&reply_length,reply_head+HEAD_ID_LENGTH,HEAD_DATA_LENGTH);
+        reply_length=boost::asio::detail::socket_ops::network_to_host_short(reply_length);
+
+        std::cout<<"reply_id is "<<reply_id<<'\n';
+        std::cout<<"reply_length is "<<reply_length<<'\n';
+        char reply_data[MAX_LENGTH]={0};
+        boost::asio::read(sock,boost::asio::buffer(reply_data,reply_length));
         std::cout<<"Reply is :";
-        std::cout.write(msg,msg_length);
-        std::cout<<"len is "<<msglen<<'\n';
+        std::cout.write(reply_data,reply_length);
         std::cout<<'\n';
     }
     catch(std::exception& e){

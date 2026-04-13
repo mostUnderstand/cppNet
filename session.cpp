@@ -1,4 +1,5 @@
 #include "session.h"
+#include "MsgNode.h"
 #include <cstddef>
 #include <cstring>
 #include <iostream>
@@ -7,7 +8,7 @@
 const int MAX_SEND_QUE_SIZE = 1000;
 void Session::start() {
   memset(_data, 0, max_length);
-  _socket.async_read_some(boost::asio::buffer(_data, HEAD_LENGTH),
+  boost::asio::async_read(_socket, boost::asio::buffer(_recv_head_node->_data, HEAD_TOTAL_LENGTH),
                           std::bind(&Session::handle_head_read, this,
                                     std::placeholders::_1,
                                     std::placeholders::_2, shared_from_this()));
@@ -34,7 +35,7 @@ std::string Session::getUuid() { return _uuid; }
 void Session::setClearSession(std::function<void(const std::string &)> cb) {
   _clearSession = cb;
 }
-void Session::send(char *msg, int max_length) {
+void Session::send(char *msg, short max_length, short msg_id) {
   pending = false;
   std::lock_guard<std::mutex> lock(_send_lock);
   int send_que_size = _send_que.size();
@@ -45,7 +46,7 @@ void Session::send(char *msg, int max_length) {
   if (_send_que.size() > 0) {
     pending = true;
   }
-  _send_que.push(std::make_shared<MsgNode>(msg, max_length));
+  _send_que.push(std::make_shared<SendNode>(msg, max_length, msg_id));
   if (pending) {
     return;
   }
@@ -61,16 +62,22 @@ void Session::handle_head_read(const boost::system::error_code &error,
                                std::shared_ptr<Session> _self_shared) {
   if (!error) {
     // 读到的数据小于头部大小
-    if (bytes_transferred < HEAD_LENGTH) {
+    if (bytes_transferred < HEAD_TOTAL_LENGTH) {
       std::cout << "read head lenth error" << std::endl;
       _socket.close();
       _clearSession(_uuid);
       return;
     }
     //接收头部
+    short data_id = 0;
     short data_len = 0;
-    memcpy(&data_len, _data, HEAD_LENGTH);
+    memcpy(&data_id, _recv_head_node->_data, HEAD_ID_LENGTH);
+    memcpy(&data_len, _recv_head_node->_data + HEAD_ID_LENGTH, HEAD_DATA_LENGTH);
+    data_id = boost::asio::detail::socket_ops::network_to_host_short(data_id);
     data_len = boost::asio::detail::socket_ops::network_to_host_short(data_len);
+    _recv_head_node->_msg_id=data_id;
+    _recv_msg_node = std::make_shared<RecvNode>(data_len,data_id);
+    std::cout<<"data_id is "<<data_id<<std::endl;
     std::cout<<"data_len is "<<data_len<<std::endl;
     if(data_len>max_length){
       std::cout << "message length is too long" << std::endl;
@@ -78,7 +85,7 @@ void Session::handle_head_read(const boost::system::error_code &error,
       _clearSession(_uuid);
       return;
     }
-    _recv_msg_node = std::make_shared<MsgNode>(data_len);
+    _recv_msg_node=std::make_shared<RecvNode>(data_len,0);
     boost::asio::async_read(_socket, boost::asio::buffer(_recv_msg_node->_data, _recv_msg_node->_total_len),
                             std::bind(&Session::handle_message_read, this, std::placeholders::_1,
                                       std::placeholders::_2, shared_from_this()));
@@ -95,10 +102,10 @@ void Session::handle_message_read(const boost::system::error_code &error,
     std::cout<<"handle message read success"<<std::endl;
     _recv_msg_node->_data[_recv_msg_node->_total_len] = '\0';
     std::cout<<"recv message is "<<_recv_msg_node->_data<<std::endl;
-    send(_recv_msg_node->_data, _recv_msg_node->_total_len);
+
+    send(_recv_msg_node->_data, _recv_msg_node->_total_len, _recv_head_node->_msg_id);
     _recv_head_node->clear();
-    _recv_msg_node->clear();
-    _socket.async_read_some(boost::asio::buffer(_data, HEAD_LENGTH),
+    boost::asio::async_read(_socket, boost::asio::buffer(_recv_head_node->_data, HEAD_TOTAL_LENGTH),
                             std::bind(&Session::handle_head_read, this, std::placeholders::_1,
                                       std::placeholders::_2, shared_from_this()));
   }
