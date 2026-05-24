@@ -18,7 +18,7 @@ public:
     void start();
     std::string getUuid();
     void setClearSession(std::function<void(const std::string&)> cb);
-
+    void send(const char* msg,short max_length,short msg_id);
 
 private:
     void handle_write(const boost::system::error_code& error, size_t bytes_transferred,std::shared_ptr<Session> _self_shared);
@@ -33,7 +33,6 @@ private:
     boost::asio::ip::tcp::socket _socket;
     std::string _uuid;
     std::queue<std::shared_ptr<MsgNode>> _send_que;
-    void send(char* msg,short max_length,short msg_id);
     std::mutex _send_lock;
     bool pending=false;
     std::function<void(const std::string&)> _clearSession=nullptr;

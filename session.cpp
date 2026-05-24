@@ -35,7 +35,7 @@ std::string Session::getUuid() { return _uuid; }
 void Session::setClearSession(std::function<void(const std::string &)> cb) {
   _clearSession = cb;
 }
-void Session::send(char *msg, short max_length, short msg_id) {
+void Session::send(const char* msg,short max_length,short msg_id) {
   pending = false;
   std::lock_guard<std::mutex> lock(_send_lock);
   int send_que_size = _send_que.size();
@@ -89,7 +89,12 @@ void Session::handle_head_read(const boost::system::error_code &error,
     boost::asio::async_read(_socket, boost::asio::buffer(_recv_msg_node->_data, _recv_msg_node->_total_len),
                             std::bind(&Session::handle_message_read, this, std::placeholders::_1,
                                       std::placeholders::_2, shared_from_this()));
-  } else {
+  } else if (error == boost::asio::error::eof) {
+    // 正常现象：客户端主动断开了连接
+    std::cout << "客户端已正常断开连接。" << std::endl;
+    // 执行清理工作，比如把这个 session 从连接池里删掉，关闭 socket 等
+  }
+  else {
     std::cout << "handle read failed, error is " << error.what() << std::endl;
     _socket.close();
     _clearSession(_uuid);
