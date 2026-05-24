@@ -1,5 +1,5 @@
 #include <functional>
-#include"Session.h"
+#include"session.h"
 #include"Singleton.h"
 #include"LogicNode.h"
 #include <map>
@@ -8,7 +8,7 @@
 typedef std::function<void(std::shared_ptr<Session>, short msg_id, std::string msg_data)> FunCallBack;
 
 class LogicSystem:public Singleton<LogicSystem>{
-
+    friend class Singleton<LogicSystem>;
     public :
     ~LogicSystem();
     void PostMsgToQue(shared_ptr<LogicNode> msg);

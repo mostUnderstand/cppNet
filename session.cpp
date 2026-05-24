@@ -1,4 +1,6 @@
 #include "session.h"
+#include "LogicNode.h"
+#include "LogicSystem.h"
 #include "MsgNode.h"
 #include <cstddef>
 #include <cstring>
@@ -85,7 +87,6 @@ void Session::handle_head_read(const boost::system::error_code &error,
       _clearSession(_uuid);
       return;
     }
-    _recv_msg_node=std::make_shared<RecvNode>(data_len,0);
     boost::asio::async_read(_socket, boost::asio::buffer(_recv_msg_node->_data, _recv_msg_node->_total_len),
                             std::bind(&Session::handle_message_read, this, std::placeholders::_1,
                                       std::placeholders::_2, shared_from_this()));
@@ -108,7 +109,9 @@ void Session::handle_message_read(const boost::system::error_code &error,
     _recv_msg_node->_data[_recv_msg_node->_total_len] = '\0';
     std::cout<<"recv message is "<<_recv_msg_node->_data<<std::endl;
 
-    send(_recv_msg_node->_data, _recv_msg_node->_total_len, _recv_head_node->_msg_id);
+    _recv_msg_node->_cur_len = static_cast<short>(bytes_transferred);
+    LogicSystem::GetInstance()->PostMsgToQue(
+        std::make_shared<LogicNode>(shared_from_this(), _recv_msg_node));
     _recv_head_node->clear();
     boost::asio::async_read(_socket, boost::asio::buffer(_recv_head_node->_data, HEAD_TOTAL_LENGTH),
                             std::bind(&Session::handle_head_read, this, std::placeholders::_1,

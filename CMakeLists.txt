@@ -17,7 +17,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # 4. Boost（CONFIG：与 Homebrew Boost 1.90 一致；不再请求已移除的 boost_system 组件）
 find_package(Boost CONFIG REQUIRED)
+find_package(jsoncpp CONFIG REQUIRED)
 
 # 5. 指定生成的可执行文件名，以及它包含的源文件
-add_executable(Server server.cpp session.cpp server_main.cpp MsgNode.cpp)
-target_link_libraries(Server PRIVATE Boost::headers)
+add_executable(Server server.cpp session.cpp server_main.cpp MsgNode.cpp LogicSystem.cpp LogicNode.cpp)
+target_link_libraries(Server PRIVATE Boost::headers JsonCpp::JsonCpp)
