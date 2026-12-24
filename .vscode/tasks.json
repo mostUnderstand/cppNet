@@ -1,0 +1,94 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "编译全部",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/build.sh",
+      "args": ["all"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": ["$gcc"],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "编译 Server",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/build.sh",
+      "args": ["server"],
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "编译 Client",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/build.sh",
+      "args": ["client"],
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "启动 Server",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/run-server.sh",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "cppnet-server",
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^==> Starting Server",
+          "endsPattern": "^==> Server listening|^Server failed|^Port "
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "cppnet"
+      }
+    },
+    {
+      "label": "启动 Client",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/run-client.sh",
+      "dependsOn": ["启动 Server"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "group": "cppnet"
+      }
+    },
+    {
+      "label": "一键运行",
+      "dependsOn": ["启动 Server", "启动 Client"],
+      "dependsOrder": "sequence",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always"
+      }
+    },
+    {
+      "label": "停止 Server",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/stop.sh",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      }
+    }
+  ]
+}
