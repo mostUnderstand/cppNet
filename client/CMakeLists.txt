@@ -8,6 +8,11 @@ endif()
 # 2. 项目名称
 project(CppLearning)
 
+# 未指定构建类型时默认 Debug，保证调试器能看到源码和变量
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
+endif()
+
 # 供 clangd / IDE 使用：在 build/ 生成 compile_commands.json
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 

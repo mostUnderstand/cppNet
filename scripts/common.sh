@@ -16,7 +16,7 @@ cmake_build() {
   local out="$2"
   local target="$3"
   mkdir -p "$out"
-  cmake -S "$src" -B "$out"
+  cmake -S "$src" -B "$out" -DCMAKE_BUILD_TYPE=Debug
   cmake --build "$out" --target "$target" -j
 }
 

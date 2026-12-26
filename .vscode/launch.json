@@ -1,0 +1,26 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "调试 Server",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/Server",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "准备调试 Server",
+            "stopOnEntry": false
+        },
+        {
+            "name": "调试 Client",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/client/build/client",
+            "args": [],
+            "cwd": "${workspaceFolder}/client",
+            "preLaunchTask": "编译 Client",
+            "terminal": "integrated",
+            "stopOnEntry": false
+        }
+    ]
+}

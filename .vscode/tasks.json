@@ -33,6 +33,17 @@
       "problemMatcher": ["$gcc"]
     },
     {
+      "label": "准备调试 Server",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/stop.sh && ${workspaceFolder}/scripts/build.sh server",
+      "group": "build",
+      "problemMatcher": ["$gcc"],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
       "label": "启动 Server",
       "type": "shell",
       "command": "${workspaceFolder}/scripts/run-server.sh",
