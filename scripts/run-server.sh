@@ -8,6 +8,8 @@ source "$(cd "$(dirname "$0")" && pwd)/common.sh"
 stop_our_server
 
 echo "==> Starting Server"
+echo "==> 接下来会用一次短连接探测 ${HOST}:${PORT} 是否已开始监听。"
+echo "    探测连上后会立刻断开，所以服务器可能打印：客户端已正常断开连接。"
 "$SERVER_BIN" &
 SERVER_PID=$!
 

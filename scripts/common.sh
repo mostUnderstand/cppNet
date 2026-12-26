@@ -34,6 +34,9 @@ is_our_server() {
   esac
 }
 
+# 探测 HOST:PORT 是否已经在接受 TCP 连接。
+# nc -z 会先连上再立刻断开。服务器会把这次探测当成普通客户端，
+# 探测关闭后就会打印“客户端已正常断开连接。”
 wait_for_port() {
   local i
   for i in $(seq 1 50); do
