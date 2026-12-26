@@ -44,6 +44,8 @@ mkdir -p "$SERVER_BUILD"
 : > "$LOG_FILE"
 
 echo "==> Starting Server (log: $LOG_FILE)"
+echo "==> 接下来会用一次短连接探测 ${HOST}:${PORT} 是否已开始监听。"
+echo "    探测连上后会立刻断开，所以服务器日志里可能出现：客户端已正常断开连接。"
 "$SERVER_BIN" >>"$LOG_FILE" 2>&1 &
 SERVER_PID=$!
 
@@ -63,6 +65,7 @@ fi
 
 echo "==> Server listening on ${HOST}:${PORT}"
 echo "==> Starting client. Type a message and press Enter."
+echo "    客户端启动前也会再探测一次端口，服务器可能再打印一次断开日志。"
 echo
 
 set +e

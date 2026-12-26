@@ -38,7 +38,7 @@ int main() {
       std::cout << "message too long" << std::endl;
       return 0;
     }
-
+    //字节序转换 本地 -> 网络
     short msg_id = boost::asio::detail::socket_ops::host_to_network_short(
         MSG_HELLO_WORD);
     short payload_len = boost::asio::detail::socket_ops::host_to_network_short(

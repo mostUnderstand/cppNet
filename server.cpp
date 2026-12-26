@@ -1,6 +1,7 @@
 #include"server.h"
 #include <utility>
 Server::Server(boost::asio::io_context& ioc,short port):ioc(ioc),
+//绑定 0.0.0.0:port 监听端口
 _acceptor(ioc,boost::asio::ip::tcp::endpoint(boost::asio::ip::tcp::v4(),port)){
     start_accept();
 }
