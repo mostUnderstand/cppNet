@@ -101,7 +101,8 @@ coverage/
 
 # Build output
 dist/
-build/Release
+build/
+client/build/
 
 # TypeScript cache
 *.tsbuildinfo
