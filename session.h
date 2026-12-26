@@ -34,7 +34,6 @@ private:
     std::string _uuid;
     std::queue<std::shared_ptr<MsgNode>> _send_que;
     std::mutex _send_lock;
-    bool pending=false;
     std::function<void(const std::string&)> _clearSession=nullptr;
         //接收数据头节点
         std::shared_ptr<RecvNode> _recv_head_node;

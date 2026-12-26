@@ -38,18 +38,15 @@ void Session::setClearSession(std::function<void(const std::string &)> cb) {
   _clearSession = cb;
 }
 void Session::send(const char* msg,short max_length,short msg_id) {
-  pending = false;
   std::lock_guard<std::mutex> lock(_send_lock);
-  int send_que_size = _send_que.size();
-  if (send_que_size >= MAX_SEND_QUE_SIZE) {
+  if (_send_que.size() >= MAX_SEND_QUE_SIZE) {
     std::cout << "send queue is full" << std::endl;
     return;
   }
-  if (_send_que.size() > 0) {
-    pending = true;
-  }
+
   _send_que.push(std::make_shared<SendNode>(msg, max_length, msg_id));
-  if (pending) {
+  // 入队后长度为 1，说明当前没有正在发送的包，由这次 send 启动写
+  if (_send_que.size() > 1) {
     return;
   }
   boost::asio::async_write(
