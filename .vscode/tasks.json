@@ -69,7 +69,6 @@
       "label": "启动 Client",
       "type": "shell",
       "command": "${workspaceFolder}/scripts/run-client.sh",
-      "dependsOn": ["启动 Server"],
       "problemMatcher": [],
       "presentation": {
         "reveal": "always",
