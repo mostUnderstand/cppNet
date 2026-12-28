@@ -8,7 +8,7 @@
 class MsgNode;
 class Session :public std::enable_shared_from_this<Session>{
 public:
-    explicit Session(boost::asio::io_context& ioc) : _socket(ioc) {
+    explicit Session(boost::asio::io_context& ioc) : _socket(ioc), _strand(ioc.get_executor()) {
         boost::uuids::uuid a_uuid=boost::uuids::random_generator()();
         _recv_head_node = std::make_shared<RecvNode>(HEAD_TOTAL_LENGTH,0);
         _uuid=boost::uuids::to_string(a_uuid);
@@ -31,6 +31,7 @@ private:
     };
     char _data[max_length];
     boost::asio::ip::tcp::socket _socket;
+    boost::asio::strand<boost::asio::io_context::executor_type> _strand;
     std::string _uuid;
     std::queue<std::shared_ptr<MsgNode>> _send_que;
     std::mutex _send_lock;

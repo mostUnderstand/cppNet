@@ -1,7 +1,8 @@
 #include"server.h"
 #include"LogicSystem.h"
+#include"AsioThreadPool.h"
 int main(){
-    boost::asio::io_context ioc;
+    auto& ioc = AsioThreadPool::GetInstance()->getIOContext();
     LogicSystem::GetInstance();
     //amend 测试
     //优雅退出
@@ -16,5 +17,6 @@ int main(){
     );
     Server server(ioc,10086);
     ioc.run();
+    AsioThreadPool::GetInstance()->stop();
     return 0;
 }

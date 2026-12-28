@@ -10,10 +10,14 @@
 const int MAX_SEND_QUE_SIZE = 1000;
 void Session::start() {
   memset(_data, 0, max_length);
-  boost::asio::async_read(_socket, boost::asio::buffer(_recv_head_node->_data, HEAD_TOTAL_LENGTH),
-                          std::bind(&Session::handle_head_read, this,
-                                    std::placeholders::_1,
-                                    std::placeholders::_2, shared_from_this()));
+  auto self = shared_from_this();
+  boost::asio::post(_strand, [this, self]() {
+    boost::asio::async_read(_socket, boost::asio::buffer(_recv_head_node->_data, HEAD_TOTAL_LENGTH),
+                            boost::asio::bind_executor(_strand,
+                            std::bind(&Session::handle_head_read, this,
+                                      std::placeholders::_1,
+                                      std::placeholders::_2, self)));
+  });
 }
 void Session::handle_write(const boost::system::error_code &error,
                            size_t bytes_transferred,
@@ -25,8 +29,9 @@ void Session::handle_write(const boost::system::error_code &error,
       auto &msgnode = _send_que.front();
       boost::asio::async_write(
           _socket, boost::asio::buffer(msgnode->_data, msgnode->_total_len),
+          boost::asio::bind_executor(_strand,
           std::bind(&Session::handle_write, this, std::placeholders::_1,
-                    std::placeholders::_2, _self_shared));
+                    std::placeholders::_2, _self_shared)));
     }
   } else {
     if (_clearSession != nullptr)
@@ -49,12 +54,20 @@ void Session::send(const char* msg,short max_length,short msg_id) {
   if (_send_que.size() > 1) {
     return;
   }
-  boost::asio::async_write(
-      _socket,
-      boost::asio::buffer(_send_que.front()->_data,
-                          _send_que.front()->_total_len),
-      std::bind(&Session::handle_write, this, std::placeholders::_1,
-                std::placeholders::_2, shared_from_this()));
+  auto self = shared_from_this();
+  boost::asio::post(_strand, [this, self]() {
+    std::lock_guard<std::mutex> lock(_send_lock);
+    if (_send_que.empty()) {
+      return;
+    }
+    boost::asio::async_write(
+        _socket,
+        boost::asio::buffer(_send_que.front()->_data,
+                            _send_que.front()->_total_len),
+        boost::asio::bind_executor(_strand,
+        std::bind(&Session::handle_write, this, std::placeholders::_1,
+                  std::placeholders::_2, self)));
+  });
 }
 void Session::handle_head_read(const boost::system::error_code &error,
                                size_t bytes_transferred,
@@ -85,8 +98,9 @@ void Session::handle_head_read(const boost::system::error_code &error,
       return;
     }
     boost::asio::async_read(_socket, boost::asio::buffer(_recv_msg_node->_data, _recv_msg_node->_total_len),
+                            boost::asio::bind_executor(_strand,
                             std::bind(&Session::handle_message_read, this, std::placeholders::_1,
-                                      std::placeholders::_2, shared_from_this()));
+                                      std::placeholders::_2, shared_from_this())));
   } else if (error == boost::asio::error::eof) {
     // 正常现象：客户端主动断开了连接
     std::cout << "客户端已正常断开连接。" << std::endl;
@@ -111,8 +125,9 @@ void Session::handle_message_read(const boost::system::error_code &error,
         std::make_shared<LogicNode>(shared_from_this(), _recv_msg_node));
     _recv_head_node->clear();
     boost::asio::async_read(_socket, boost::asio::buffer(_recv_head_node->_data, HEAD_TOTAL_LENGTH),
+                            boost::asio::bind_executor(_strand,
                             std::bind(&Session::handle_head_read, this, std::placeholders::_1,
-                                      std::placeholders::_2, shared_from_this()));
+                                      std::placeholders::_2, shared_from_this())));
   }
   else{
     std::cout << "handle read failed, error is " << error.what() << std::endl;
