@@ -6,7 +6,8 @@ _acceptor(ioc,boost::asio::ip::tcp::endpoint(boost::asio::ip::tcp::v4(),port)){
     start_accept();
 }
 void Server::start_accept(){
-    std::shared_ptr<Session> new_session=std::make_shared<Session>(ioc);
+    auto& session_ioc = AsioIOServicePool::GetInstance()->GetIOService();
+std::shared_ptr<Session> new_session = std::make_shared<Session>(session_ioc);
     new_session->setClearSession(
         [this](const std::string& uuid) { ClearSession(uuid); });
     _acceptor.async_accept(new_session->socket(),

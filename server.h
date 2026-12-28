@@ -1,6 +1,7 @@
 #include<memory>
 #include"session.h"
 #include<map>
+#include"AsioIOServicePool.h"
 class Server{
     public:
     Server(boost::asio::io_context& ioc,short port);

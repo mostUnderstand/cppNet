@@ -25,5 +25,5 @@ find_package(Boost CONFIG REQUIRED)
 find_package(jsoncpp CONFIG REQUIRED)
 
 # 5. 指定生成的可执行文件名，以及它包含的源文件
-add_executable(Server server.cpp session.cpp server_main.cpp MsgNode.cpp LogicSystem.cpp LogicNode.cpp)
+add_executable(Server server.cpp session.cpp server_main.cpp MsgNode.cpp LogicSystem.cpp LogicNode.cpp AsioIOServicePool.cpp)
 target_link_libraries(Server PRIVATE Boost::headers JsonCpp::JsonCpp)

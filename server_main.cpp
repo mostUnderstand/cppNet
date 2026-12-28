@@ -16,5 +16,6 @@ int main(){
     );
     Server server(ioc,10086);
     ioc.run();
+    AsioIOServicePool::GetInstance()->stop();
     return 0;
 }
