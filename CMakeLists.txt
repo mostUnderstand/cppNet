@@ -17,7 +17,7 @@ endif()
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # 3. 设置 C++ 标准（建议至少使用 C++17，甚至是 C++20）
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # 4. Boost（CONFIG：与 Homebrew Boost 1.90 一致；不再请求已移除的 boost_system 组件）
