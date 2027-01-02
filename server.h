@@ -1,7 +1,10 @@
-#include<memory>
-#include"session.h"
-#include<map>
-#include"AsioIOServicePool.h"
+#pragma once
+#include <map>
+#include <memory>
+#include <mutex>
+#include "AsioIOServicePool.h"
+#include "session.h"
+
 class Server{
     public:
     Server(boost::asio::io_context& ioc,short port);
@@ -11,7 +14,9 @@ class Server{
     boost::asio::io_context& ioc;
     boost::asio::ip::tcp::acceptor _acceptor;
     std::map<std::string,std::shared_ptr<Session>> _sessions;
-    void ClearSession(std::string uuid){
+    std::mutex _mutex;
+    void ClearSession(const std::string& uuid){
+        std::lock_guard<std::mutex> lock(_mutex);
         _sessions.erase(uuid);
     }
 };

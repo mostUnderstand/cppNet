@@ -15,7 +15,10 @@ std::shared_ptr<Session> new_session = std::make_shared<Session>(session_ioc);
 }
 void Server::handle_accept(std::shared_ptr<Session> new_session,const boost::system::error_code& error){
     if(!error){
-        _sessions.insert(std::make_pair(new_session->getUuid(), new_session));
+        {
+            std::lock_guard<std::mutex> lock(_mutex);
+            _sessions.insert(std::make_pair(new_session->getUuid(), new_session));
+        }
         new_session->start();
     }
     else {

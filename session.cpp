@@ -84,10 +84,11 @@ void Session::handle_write(const boost::system::error_code &error,
                            size_t bytes_transferred,
                            std::shared_ptr<Session> _self_shared) {
   if (!error) {
-    std::lock_guard<std::mutex> lock(_send_lock);
+  std::unique_lock<std::mutex> lock(_send_lock);
     _send_que.pop();
     if (!_send_que.empty()) {
       auto &msgnode = _send_que.front();
+      lock.unlock();
       boost::asio::async_write(
           _socket, boost::asio::buffer(msgnode->_data, msgnode->_total_len),
           std::bind(&Session::handle_write, this, std::placeholders::_1,
@@ -123,12 +124,16 @@ void Session::send(const char *msg, short max_length, short msg_id) {
                 std::placeholders::_2, shared_from_this()));
 }
 void Session::close() {
-  std::lock_guard<std::mutex> lock(_send_lock);
-  if (_b_close)
-    return;
-  _b_close = true;
-  boost::system::error_code ec;
-  _socket.close(ec);
-  if (_clearSession)
-    _clearSession(_uuid);
+  std::function<void(const std::string &)> clear_cb;
+  {
+    std::lock_guard<std::mutex> lock(_send_lock);
+    if (_b_close)
+      return;
+    _b_close = true;
+    boost::system::error_code ec;
+    _socket.close(ec);
+    clear_cb = std::move(_clearSession);
+  }
+  if (clear_cb)
+    clear_cb(_uuid);
 }
